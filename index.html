@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+    <meta name="theme-color" content="#0a0a0a">
+    <title>SDC Store — Coming Soon</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent
+        }
+
+        html,
+        body {
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            background: #0a0a0a;
+            color: #fff;
+            font-family: 'Roboto', 'Segoe UI', system-ui, sans-serif
+        }
+
+        canvas#bg {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0
+        }
+
+        .wrap {
+            position: fixed;
+            inset: 0;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: env(safe-area-inset-top, 1rem) 1.5rem env(safe-area-inset-bottom, 1rem)
+        }
+
+        .center img.logo {
+            height: clamp(80px, 20vh, 180px);
+            width: auto;
+            filter: drop-shadow(0 0 16px rgba(0, 255, 170, .5));
+            margin-bottom: clamp(0.2rem, 1vh, 1rem);
+        }
+
+        .center {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            gap: clamp(0.5rem, 3vh, 1.5rem);
+        }
+
+        .center h1 {
+            font-size: clamp(1.8rem, min(9vw, 9vh), 5.5rem);
+            font-weight: 700;
+            line-height: 1.1;
+            padding-bottom: 0.15em;
+            background: linear-gradient(135deg, #00ffaa 0%, #ff2e4d 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -1px;
+            filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.8));
+        }
+
+        .tag {
+            font-size: clamp(.9rem, 3.5vw, 1.15rem);
+            opacity: .75;
+            max-width: 480px;
+            padding: 0 1rem;
+            line-height: 1.5
+        }
+
+        .countdown {
+            display: flex;
+            gap: .6rem;
+            flex-wrap: nowrap;
+            justify-content: center;
+            margin-top: .5rem
+        }
+
+        .countdown div {
+            background: rgba(255, 255, 255, .04);
+            border: 1px solid rgba(0, 255, 170, .2);
+            padding: clamp(0.4rem, 1.5vh, 0.7rem) clamp(0.5rem, 2vw, 0.9rem);
+            border-radius: 14px;
+            min-width: 62px;
+            backdrop-filter: blur(8px)
+        }
+
+        .countdown span {
+            display: block;
+            font-size: clamp(1rem, min(5vw, 5vh), 1.8rem);
+            font-weight: 700;
+            color: #00ffaa;
+            line-height: 1
+        }
+
+        .countdown small {
+            display: block;
+            font-size: .65rem;
+            opacity: .6;
+            margin-top: .25rem;
+            text-transform: uppercase;
+            letter-spacing: 1px
+        }
+
+        form {
+            display: flex;
+            gap: .5rem;
+            width: 100%;
+            max-width: 420px;
+            padding: 0 .5rem
+        }
+
+        form input {
+            flex: 1;
+            height: 48px;
+            padding: 0 1.1rem;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, .1);
+            outline: none;
+            background: rgba(255, 255, 255, .05);
+            color: #fff;
+            font-size: .95rem;
+            backdrop-filter: blur(8px)
+        }
+
+        form input:focus {
+            border-color: #00ffaa
+        }
+
+        form button {
+            height: 48px;
+            padding: 0 1.2rem;
+            border-radius: 6px;
+            border: none;
+            background: #00ffaa;
+            color: #000;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: .9rem;
+            white-space: nowrap;
+            box-shadow: 0 4px 18px rgba(0, 255, 170, .35);
+            transition: .2s
+        }
+
+        form button:active {
+            transform: scale(.96)
+        }
+
+        .bottom {
+            text-align: center;
+            font-size: .78rem;
+            opacity: .5;
+            padding-bottom: .5rem
+        }
+
+        .bottom a {
+            color: #00ffaa;
+            text-decoration: none;
+            margin: 0 .4rem
+        }
+
+        .vertical-bar {
+            position: fixed;
+            left: clamp(10px, 4vw, 40px);
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .vertical-bar .line-top {
+            width: 1px;
+            height: 100px;
+            background: linear-gradient(to bottom, rgba(0, 255, 170, 0), rgba(0, 255, 170, 0.6));
+            margin-bottom: 1.2rem;
+        }
+
+        .vertical-bar .line-bottom {
+            width: 1px;
+            height: 100px;
+            background: linear-gradient(to top, rgba(0, 255, 170, 0), rgba(0, 255, 170, 0.6));
+            margin-top: 1.2rem;
+        }
+
+        .vertical-bar .text {
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            font-size: 0.65rem;
+            letter-spacing: 8px;
+            color: #fff;
+            font-weight: 500;
+            opacity: 0.7;
+        }
+
+        .mobile-frame {
+            display: none;
+        }
+
+        @media(max-width: 768px) {
+            .vertical-bar {
+                display: none;
+            }
+            .mobile-frame {
+                display: block;
+                position: fixed;
+                inset: 0;
+                pointer-events: none;
+                z-index: 5;
+            }
+            .mobile-frame .hline-bottom {
+                position: absolute;
+                bottom: 10vh;
+                left: 8vw;
+                right: 8vw;
+                height: 1px;
+                background: linear-gradient(to right, rgba(0,255,170,0), rgba(0,255,170,0.5), rgba(0,255,170,0));
+            }
+            .mobile-frame .frame-text {
+                position: absolute;
+                top: -0.4rem;
+                left: 50%;
+                transform: translateX(-50%);
+                font-size: 0.6rem;
+                letter-spacing: 6px;
+                color: rgba(255,255,255,0.7);
+                background: #0a0a0a;
+                padding: 0 15px;
+                white-space: nowrap;
+                font-weight: 500;
+            }
+        }
+
+        @media(max-width:480px) {
+            .countdown div {
+                min-width: 54px;
+                padding: .55rem .65rem
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="bg"></canvas>
+
+    <div class="vertical-bar">
+        <div class="line-top"></div>
+        <div class="text">COMING SOON</div>
+        <div class="line-bottom"></div>
+    </div>
+
+    <div class="mobile-frame">
+        <div class="hline-bottom">
+            <div class="frame-text">COMING SOON</div>
+        </div>
+    </div>
+
+    <div class="wrap">
+        <div class="center">
+            <img src="logo.png" alt="SDC" class="logo">
+            <h1>Coming Soon</h1>
+            <p class="tag">Saidurga Computers — Sales & Service. Premium tech experience, launching very soon.</p>
+            <div class="countdown">
+                <div><span id="d">00</span><small>Days</small></div>
+                <div><span id="h">00</span><small>Hrs</small></div>
+                <div><span id="m">00</span><small>Min</small></div>
+                <div><span id="s">00</span><small>Sec</small></div>
+            </div>
+            <form onsubmit="event.preventDefault();this.querySelector('button').textContent='✓ Subscribed'">
+                <input type="email" placeholder="your@email.com" required>
+                <button>Notify Me</button>
+            </form>
+        </div>
+
+        <div class="bottom">
+            © 2026 Saidurga Computers <a href="tel:+91">Call</a>•<a href="mailto:contact@sdcstore.com">Email</a>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        const canvas = document.getElementById('bg');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+        renderer.setSize(innerWidth, innerHeight);
+        renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+
+        // lights
+        scene.add(new THREE.AmbientLight(0xffffff, 0.4));
+        const l1 = new THREE.PointLight(0x00ffaa, 2, 50); l1.position.set(5, 5, 5); scene.add(l1);
+        const l2 = new THREE.PointLight(0xff2e4d, 2, 50); l2.position.set(-5, -5, 5); scene.add(l2);
+
+        // removed central 3D knot per user request
+
+        // removed orbiting icosahedron per user request
+
+        // particles
+        const pCount = innerWidth < 600 ? 400 : 900;
+        const pGeo = new THREE.BufferGeometry();
+        const pPos = new Float32Array(pCount * 3);
+        const pBase = new Float32Array(pCount * 3);
+        for (let i = 0; i < pCount * 3; i++) {
+            const v = (Math.random() - 0.5) * 25;
+            pPos[i] = v; pBase[i] = v;
+        }
+        pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+        const pMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.04, transparent: true, opacity: 0.7 });
+        const particles = new THREE.Points(pGeo, pMat);
+        scene.add(particles);
+
+        camera.position.z = 5;
+
+        // mouse / touch tracking
+        let mx = 0, my = 0, tx = 0, ty = 0;
+        function setPointer(x, y) {
+            mx = (x / innerWidth) * 2 - 1;
+            my = -((y / innerHeight) * 2 - 1);
+        }
+        addEventListener('mousemove', e => setPointer(e.clientX, e.clientY));
+        addEventListener('touchmove', e => { if (e.touches[0]) setPointer(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+
+        const clock = new THREE.Clock();
+        function animate() {
+            requestAnimationFrame(animate);
+            const t = clock.getElapsedTime();
+
+            // smooth mouse follow
+            tx += (mx - tx) * 0.05;
+            ty += (my - ty) * 0.05;
+
+            // 3D shapes
+
+            // particles drift with mouse
+            const pos = particles.geometry.attributes.position.array;
+            for (let i = 0; i < pCount; i++) {
+                const ix = i * 3, iy = i * 3 + 1, iz = i * 3 + 2;
+                pos[ix] = pBase[ix] + tx * 1.5 + Math.sin(t + i) * 0.15;
+                pos[iy] = pBase[iy] + ty * 1.5 + Math.cos(t + i * 0.7) * 0.15;
+                pos[iz] = pBase[iz] + Math.sin(t * 0.5 + i) * 0.1;
+            }
+            particles.geometry.attributes.position.needsUpdate = true;
+            particles.rotation.y = t * 0.02;
+
+            // subtle camera parallax
+            camera.position.x += (tx * 0.8 - camera.position.x) * 0.05;
+            camera.position.y += (ty * 0.8 - camera.position.y) * 0.05;
+            camera.lookAt(0, 0, 0);
+
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        addEventListener('resize', () => {
+            camera.aspect = innerWidth / innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(innerWidth, innerHeight);
+        });
+
+        // countdown
+        const target = new Date('2026-05-27T00:00:00').getTime();
+        function tick() {
+            const t = Math.max(0, target - Date.now());
+            d.textContent = String(Math.floor(t / 86400000)).padStart(2, '0');
+            h.textContent = String(Math.floor(t / 3600000) % 24).padStart(2, '0');
+            m.textContent = String(Math.floor(t / 60000) % 60).padStart(2, '0');
+            s.textContent = String(Math.floor(t / 1000) % 60).padStart(2, '0');
+        }
+        tick(); setInterval(tick, 1000);
+    </script>
+</body>
+
+</html>
